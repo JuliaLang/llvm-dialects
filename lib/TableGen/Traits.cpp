@@ -88,7 +88,8 @@ public:
   void init(GenDialectsContext *context, RecordTy *record, int idx) override;
 
   void verifyArguments(StringRef opName, unsigned numFullArgs,
-                       bool hasVariadicArgument) const override;
+                       bool hasVariadicArgument,
+                       bool hasUntypedDeclaration) const override;
 
   void addAttribute(llvm::raw_ostream &out, FmtContext &fmt) const override;
 
@@ -302,13 +303,22 @@ void LlvmAllocSizeAttributeTrait::init(GenDialectsContext *context,
 }
 
 void LlvmAllocSizeAttributeTrait::verifyArguments(
-    StringRef opName, unsigned numFullArgs, bool hasVariadicArgument) const {
-  // The declaration of an operation with a variadic argument list has no
-  // fixed parameters at all, and LLVM's IR verifier rejects allocsize
-  // argument indices that do not refer to fixed parameters of the declaration.
+    StringRef opName, unsigned numFullArgs, bool hasVariadicArgument,
+    bool hasUntypedDeclaration) const {
+  // A fully-varargs declaration has no fixed parameters at all, and LLVM's
+  // IR verifier rejects allocsize argument indices that do not refer to
+  // fixed parameters of the declaration (on the declaration and on call
+  // sites alike).
   if (hasVariadicArgument) {
     report_fatal_error(Twine("AllocSize: cannot be used on operation '") +
                        opName + "' which has a variadic argument list");
+  }
+  if (hasUntypedDeclaration) {
+    report_fatal_error(Twine("AllocSize: operation '") + opName +
+                       "' has type-overloaded arguments and therefore a "
+                       "fully-varargs declaration; set "
+                       "typedArgOverloadDeclaration = 1 to give it a typed "
+                       "declaration");
   }
   if (m_sizeArgIdx >= numFullArgs) {
     report_fatal_error(Twine("AllocSize: sizeArgIdx (") + Twine(m_sizeArgIdx) +

@@ -121,6 +121,14 @@ public:
 
   bool haveResultOverloads() const { return m_haveResultOverloads; }
   bool haveArgumentOverloads() const { return m_haveArgumentOverloads; }
+  bool typedArgOverloadDeclaration() const {
+    return m_typedArgOverloadDeclaration;
+  }
+  /// Whether the operation's declaration is emitted as a fully-varargs
+  /// function type with no fixed parameters.
+  bool hasUntypedDeclaration() const {
+    return m_haveArgumentOverloads && !m_typedArgOverloadDeclaration;
+  }
 
   llvm::ArrayRef<BuilderMethod> builders() const { return m_builders; }
 
@@ -136,6 +144,7 @@ private:
 
   bool m_haveResultOverloads = false;
   bool m_haveArgumentOverloads = false;
+  bool m_typedArgOverloadDeclaration = false;
 
   Scope m_scope;
   ConstraintSystem m_system;

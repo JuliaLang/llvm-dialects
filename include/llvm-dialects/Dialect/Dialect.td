@@ -481,4 +481,17 @@ class Op<Dialect dialect_, string mnemonic_, list<Trait> traits_> {
   /// If this is false, the result type must be either constant or computable
   /// from the argument types using the available constraints.
   bit defaultBuilderHasExplicitResultType = false;
+
+  /// By default, an operation with type-overloaded arguments is declared
+  /// with a fully-varargs function type (no fixed parameters), so that a
+  /// single declaration covers every instantiation. Setting this bit
+  /// instead derives the declared function type from the types of the
+  /// actual arguments passed to the builder. This allows the declaration to
+  /// carry parameter-referencing attributes (such as `AllocSize`), at the
+  /// cost that all instantiations of the operation within one module must
+  /// agree on their argument types (a second instantiation with different
+  /// types would be declared under a suffixed name that the generated
+  /// `classof` does not recognize). Cannot be combined with a variadic
+  /// argument list.
+  bit typedArgOverloadDeclaration = false;
 }

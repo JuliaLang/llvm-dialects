@@ -58,10 +58,15 @@ public:
 
   /// Called for every operation carrying this trait once the operation's
   /// argument list is known. numFullArgs is the number of value arguments of
-  /// the operation, not counting a variadic argument list. Reports a fatal
-  /// error if the trait cannot be applied to the operation.
+  /// the operation, not counting a variadic argument list.
+  /// hasUntypedDeclaration is true if the operation's declaration is emitted
+  /// as a fully-varargs function type with no fixed parameters (because it
+  /// has a variadic argument list, or type-overloaded arguments without
+  /// typedArgOverloadDeclaration). Reports a fatal error if the trait cannot
+  /// be applied to the operation.
   virtual void verifyArguments(llvm::StringRef opName, unsigned numFullArgs,
-                               bool hasVariadicArgument) const {}
+                               bool hasVariadicArgument,
+                               bool hasUntypedDeclaration) const {}
 
   Kind getKind() const { return m_kind; }
   RecordTy *getRecord() const { return m_record; }

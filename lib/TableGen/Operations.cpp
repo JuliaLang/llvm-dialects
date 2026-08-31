@@ -422,11 +422,6 @@ bool Operation::parse(raw_ostream &errs, GenDialectsContext *context,
   for (RecordTy *traitRec : record->getValueAsListOfDefs("traits"))
     op->traits.push_back(context->getTrait(traitRec));
 
-  for (const Trait *trait : op->traits) {
-    trait->verifyArguments(op->name, op->getNumFullArguments(),
-                           op->hasVariadicArgument());
-  }
-
   EvaluationPlanner evaluation(op->m_system);
 
   for (const auto &arg : op->getFullArguments()) {
@@ -480,6 +475,23 @@ bool Operation::parse(raw_ostream &errs, GenDialectsContext *context,
 
   op->m_defaultBuilderHasExplicitResultType =
       record->getValueAsBit("defaultBuilderHasExplicitResultType");
+
+  op->m_typedArgOverloadDeclaration =
+      record->getValueAsBit("typedArgOverloadDeclaration");
+  if (op->m_typedArgOverloadDeclaration && op->hasVariadicArgument()) {
+    errs << op->name
+         << ": typedArgOverloadDeclaration cannot be used together with a "
+            "variadic argument list\n";
+    return false;
+  }
+
+  // Verify traits only now that the overload properties of the arguments
+  // are known.
+  for (const Trait *trait : op->traits) {
+    trait->verifyArguments(op->name, op->getNumFullArguments(),
+                           op->hasVariadicArgument(),
+                           op->hasUntypedDeclaration());
+  }
 
   const ListInit *verifier = record->getValueAsListInit("verifier");
   for (const Init *constraint : *verifier) {
@@ -761,7 +773,7 @@ void BuilderMethod::emitDefinition(raw_ostream &out, FmtContext &fmt,
   }
 
   fmt.addSubst("fnType", symbols.chooseName({"fnType", "functionType"}));
-  if (m_operation.haveArgumentOverloads()) {
+  if (m_operation.hasUntypedDeclaration()) {
     out << tgfmt(
         "auto $fnType = ::llvm::FunctionType::get($resultType, true);\n", &fmt);
   } else {
