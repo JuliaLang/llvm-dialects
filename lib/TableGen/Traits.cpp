@@ -43,6 +43,11 @@ public:
   virtual void addAttribute(llvm::raw_ostream &out,
                             FmtContext &fmt) const override;
 
+  bool isParamAttribute() const override { return m_idx > 0; }
+
+  void addCallSiteAttribute(llvm::raw_ostream &out,
+                            FmtContext &fmt) const override;
+
   llvm::StringRef getLlvmEnum() const { return m_llvmEnum; }
 
   int getIdx() const { return m_idx - 1; }
@@ -180,6 +185,26 @@ void LlvmEnumAttributeTrait::addAttribute(raw_ostream &out,
                    &fmt, getIdx(), getLlvmEnum());
     }
   }
+}
+
+void LlvmEnumAttributeTrait::addCallSiteAttribute(raw_ostream &out,
+                                                  FmtContext &fmt) const {
+  assert(isParamAttribute());
+  if (getLlvmEnum() == "NoCapture") {
+    out << tgfmt("$call->addParamAttr($0, "
+                 "::llvm::Attribute::getWithCaptureInfo($_context, "
+                 "llvm::CaptureInfo::none()));\n",
+                 &fmt, getIdx());
+  } else {
+    out << tgfmt("$call->addParamAttr($0, ::llvm::Attribute::$1);\n", &fmt,
+                 getIdx(), getLlvmEnum());
+  }
+}
+
+void LlvmAttributeTrait::addCallSiteAttribute(raw_ostream &out,
+                                              FmtContext &fmt) const {
+  report_fatal_error(Twine("trait '") + getName() +
+                     "' cannot be applied at a call site");
 }
 
 void LlvmMemoryAttributeTrait::init(GenDialectsContext *context,

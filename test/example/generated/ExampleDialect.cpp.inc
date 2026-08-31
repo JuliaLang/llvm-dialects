@@ -226,30 +226,12 @@ m_attributeLists[0] = argAttrList.addFnAttributes(context, attrBuilder);
 {
   ::llvm::AttrBuilder attrBuilder{context};
  ::llvm::AttributeList argAttrList;
-argAttrList = argAttrList.addParamAttribute(context, 0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
-attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
-attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
-attrBuilder.addMemoryAttr(::llvm::MemoryEffects::none());
-m_attributeLists[1] = argAttrList.addFnAttributes(context, attrBuilder);
-}
-{
-  ::llvm::AttrBuilder attrBuilder{context};
- ::llvm::AttributeList argAttrList;
-argAttrList = argAttrList.addParamAttribute(context, 0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
-attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
-attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
-attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::ModRefInfo::Ref));
-m_attributeLists[2] = argAttrList.addFnAttributes(context, attrBuilder);
-}
-{
-  ::llvm::AttrBuilder attrBuilder{context};
- ::llvm::AttributeList argAttrList;
 attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
 attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
 attrBuilder.addAllocSizeAttr(0, std::nullopt);
 attrBuilder.addAllocKindAttr(::llvm::AllocFnKind::Alloc | ::llvm::AllocFnKind::Uninitialized);
 attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::MemoryEffects::Location::InaccessibleMem, ::llvm::ModRefInfo::ModRef));
-m_attributeLists[3] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[1] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 {
   ::llvm::AttrBuilder attrBuilder{context};
@@ -259,7 +241,7 @@ attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
 attrBuilder.addAllocSizeAttr(1, 0);
 attrBuilder.addAllocKindAttr(::llvm::AllocFnKind::Alloc | ::llvm::AllocFnKind::Zeroed);
 attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::MemoryEffects::Location::InaccessibleMem, ::llvm::ModRefInfo::ModRef));
-m_attributeLists[4] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[2] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 {
   ::llvm::AttrBuilder attrBuilder{context};
@@ -267,7 +249,15 @@ m_attributeLists[4] = argAttrList.addFnAttributes(context, attrBuilder);
 attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
 attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
 attrBuilder.addMemoryAttr(::llvm::MemoryEffects::none());
-m_attributeLists[5] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[3] = argAttrList.addFnAttributes(context, attrBuilder);
+}
+{
+  ::llvm::AttrBuilder attrBuilder{context};
+ ::llvm::AttributeList argAttrList;
+attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
+attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
+attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::ModRefInfo::Ref));
+m_attributeLists[4] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 {
   ::llvm::AttrBuilder attrBuilder{context};
@@ -275,20 +265,20 @@ m_attributeLists[5] = argAttrList.addFnAttributes(context, attrBuilder);
 attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
 attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
 attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::MemoryEffects::Location::InaccessibleMem, ::llvm::ModRefInfo::Mod));
-m_attributeLists[6] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[5] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 {
   ::llvm::AttrBuilder attrBuilder{context};
  ::llvm::AttributeList argAttrList;
 attrBuilder.addAttribute(::llvm::Attribute::NoUnwind);
 attrBuilder.addMemoryAttr(::llvm::MemoryEffects(::llvm::MemoryEffects::Location::InaccessibleMem, ::llvm::ModRefInfo::ModRef));
-m_attributeLists[7] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[6] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 {
   ::llvm::AttrBuilder attrBuilder{context};
  ::llvm::AttributeList argAttrList;
 attrBuilder.addAttribute(::llvm::Attribute::WillReturn);
-m_attributeLists[8] = argAttrList.addFnAttributes(context, attrBuilder);
+m_attributeLists[7] = argAttrList.addFnAttributes(context, attrBuilder);
 }
 }
 
@@ -475,7 +465,7 @@ return true;
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 32), {
 lhs->getType(),
 rhs->getType(),
@@ -503,10 +493,10 @@ rhs->getType(),
 lhs,
 rhs,
  ::llvm::ConstantInt::get(::llvm::IntegerType::get(context, 32), extra) 
-      };
-      
-      return ::llvm::cast<Add32Op>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<Add32Op>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool Add32Op::verifier(::llvm::raw_ostream &errs) {
@@ -597,7 +587,7 @@ uint32_t const extra = getExtra();
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(4);
+          = ExampleDialect::get(context).getAttributeList(2);
     auto fnType = ::llvm::FunctionType::get(::llvm::PointerType::get(context, 0), {
 count->getType(),
 elemSize->getType(),
@@ -622,10 +612,10 @@ elemSize->getType(),
   ::llvm::SmallVector<::llvm::Value*, 2> args = {
 count,
 elemSize
-      };
-      
-      return ::llvm::cast<AllocArrayOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<AllocArrayOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool AllocArrayOp::verifier(::llvm::raw_ostream &errs) {
@@ -700,7 +690,7 @@ elemSize
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(3);
+          = ExampleDialect::get(context).getAttributeList(1);
     auto fnType = ::llvm::FunctionType::get(::llvm::PointerType::get(context, 0), {
 size->getType(),
 }, false);
@@ -723,10 +713,10 @@ size->getType(),
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 size
-      };
-      
-      return ::llvm::cast<AllocOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<AllocOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool AllocOp::verifier(::llvm::raw_ostream &errs) {
@@ -809,10 +799,10 @@ rhs->getType(),
   ::llvm::SmallVector<::llvm::Value*, 2> args = {
 lhs,
 rhs
-      };
-      
-      return ::llvm::cast<BufferCompareOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<BufferCompareOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool BufferCompareOp::verifier(::llvm::raw_ostream &errs) {
@@ -887,7 +877,7 @@ rhs
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {lhs->getType()});
@@ -912,10 +902,10 @@ rhs
   ::llvm::SmallVector<::llvm::Value*, 2> args = {
 lhs,
 rhs
-      };
-      
-      return ::llvm::cast<CombineOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<CombineOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool CombineOp::verifier(::llvm::raw_ostream &errs) {
@@ -982,7 +972,7 @@ rhs
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 32), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -1003,10 +993,10 @@ rhs
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 inp
-      };
-      
-      return ::llvm::cast<DummyStructBackedInpOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<DummyStructBackedInpOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool DummyStructBackedInpOp::verifier(::llvm::raw_ostream &errs) {
@@ -1065,7 +1055,7 @@ inp
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {outpType});
@@ -1091,10 +1081,10 @@ extraArg->getType(),
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 extraArg
-      };
-      
-      return ::llvm::cast<DummyStructBackedOutpOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<DummyStructBackedOutpOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool DummyStructBackedOutpOp::verifier(::llvm::raw_ostream &errs) {
@@ -1153,7 +1143,7 @@ extraArg
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {::llvm::cast<XdVectorType>(vector->getType())->getElementType()});
@@ -1178,10 +1168,10 @@ extraArg
   ::llvm::SmallVector<::llvm::Value*, 2> args = {
 vector,
 index
-      };
-      
-      return ::llvm::cast<ExtractElementOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<ExtractElementOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool ExtractElementOp::verifier(::llvm::raw_ostream &errs) {
@@ -1257,7 +1247,7 @@ index
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {resultType});
@@ -1281,10 +1271,10 @@ index
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 source
-      };
-      
-      return ::llvm::cast<FromFixedVectorOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<FromFixedVectorOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool FromFixedVectorOp::verifier(::llvm::raw_ostream &errs) {
@@ -1427,7 +1417,7 @@ source
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     auto fnType = ::llvm::FunctionType::get(XdHandleType::get(context), {
 }, false);
 
@@ -1489,7 +1479,7 @@ source
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {resultType});
@@ -1513,10 +1503,10 @@ source
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 source
-      };
-      
-      return ::llvm::cast<IExtOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<IExtOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool IExtOp::verifier(::llvm::raw_ostream &errs) {
@@ -1587,7 +1577,7 @@ source
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {resultType});
@@ -1611,10 +1601,10 @@ source
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 source
-      };
-      
-      return ::llvm::cast<ITruncOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<ITruncOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool ITruncOp::verifier(::llvm::raw_ostream &errs) {
@@ -1685,7 +1675,7 @@ source
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), {
 ::llvm::IntegerType::get(context, 1),
 }, false);
@@ -1709,10 +1699,10 @@ source
   
 ::llvm::SmallVector<::llvm::Value*, 1> args = {
  ::llvm::ConstantInt::get(::llvm::IntegerType::get(context, 1), val) 
-      };
-      
-      return ::llvm::cast<ImmutableOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<ImmutableOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool ImmutableOp::verifier(::llvm::raw_ostream &errs) {
@@ -1754,7 +1744,7 @@ source
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(5);
+          = ExampleDialect::get(context).getAttributeList(3);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {vector->getType()});
@@ -1780,10 +1770,10 @@ source
 vector,
 value,
 index
-      };
-      
-      return ::llvm::cast<InsertElementOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<InsertElementOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool InsertElementOp::verifier(::llvm::raw_ostream &errs) {
@@ -1876,7 +1866,7 @@ index
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 32), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -1898,10 +1888,10 @@ index
   ::llvm::SmallVector<::llvm::Value*, 2> args = {
 instName,
 instName_0
-      };
-      
-      return ::llvm::cast<InstNameConflictDoubleOp>(b.CreateCall(fn, args, instName_1));
-    }
+        };
+        
+        return ::llvm::cast<InstNameConflictDoubleOp>(b.CreateCall(fn, args, instName_1));
+      }
 
 
     bool InstNameConflictDoubleOp::verifier(::llvm::raw_ostream &errs) {
@@ -1960,7 +1950,7 @@ instName_0
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 32), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -1981,10 +1971,10 @@ instName_0
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 instName
-      };
-      
-      return ::llvm::cast<InstNameConflictOp>(b.CreateCall(fn, args, instName_0));
-    }
+        };
+        
+        return ::llvm::cast<InstNameConflictOp>(b.CreateCall(fn, args, instName_0));
+      }
 
 
     bool InstNameConflictOp::verifier(::llvm::raw_ostream &errs) {
@@ -2034,7 +2024,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 32), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -2055,12 +2045,12 @@ instName
 
   ::llvm::SmallVector<::llvm::Value*, 0> args = {
 
-      };
-      
+        };
+        
         args.append(instName_0.begin(), instName_0.end());
       
-      return ::llvm::cast<InstNameConflictVarargsOp>(b.CreateCall(fn, args, instName));
-    }
+        return ::llvm::cast<InstNameConflictVarargsOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool InstNameConflictVarargsOp::verifier(::llvm::raw_ostream &errs) {
@@ -2112,7 +2102,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), {
 }, false);
 
@@ -2163,7 +2153,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), {
 }, false);
 
@@ -2214,7 +2204,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(7);
+          = ExampleDialect::get(context).getAttributeList(6);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {dataType});
@@ -2271,7 +2261,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(7);
+          = ExampleDialect::get(context).getAttributeList(6);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {dataType});
@@ -2328,7 +2318,7 @@ instName
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(6);
+          = ExampleDialect::get(context).getAttributeList(5);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -2349,10 +2339,10 @@ instName
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 data
-      };
-      
-      return ::llvm::cast<SetWriteOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<SetWriteOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool SetWriteOp::verifier(::llvm::raw_ostream &errs) {
@@ -2391,7 +2381,7 @@ data
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(1);
+          = ExampleDialect::get(context).getAttributeList(3);
     auto fnType = ::llvm::FunctionType::get(::llvm::IntegerType::get(context, 64), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -2412,10 +2402,14 @@ data
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 ::llvm::PoisonValue::get(sizeofType)
-      };
-      
-      return ::llvm::cast<SizeOfOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        SizeOfOp *op = ::llvm::cast<SizeOfOp>(b.CreateCall(fn, args, instName));
+        // The fully-varargs declaration cannot carry parameter attributes;
+        // apply them to the fixed leading arguments of the call.
+      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+return op;
+}
 
 
     bool SizeOfOp::verifier(::llvm::raw_ostream &errs) {
@@ -2465,7 +2459,7 @@ data
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(2);
+          = ExampleDialect::get(context).getAttributeList(4);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {initial->getType()});
@@ -2491,10 +2485,14 @@ data
 ptr,
 count,
 initial
-      };
-      
-      return ::llvm::cast<StreamAddOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        StreamAddOp *op = ::llvm::cast<StreamAddOp>(b.CreateCall(fn, args, instName));
+        // The fully-varargs declaration cannot carry parameter attributes;
+        // apply them to the fixed leading arguments of the call.
+      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+return op;
+}
 
 
     bool StreamAddOp::verifier(::llvm::raw_ostream &errs) {
@@ -2557,7 +2555,7 @@ initial
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(2);
+          = ExampleDialect::get(context).getAttributeList(4);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {initial->getType()});
@@ -2583,10 +2581,14 @@ initial
 ptr,
 count,
 initial
-      };
-      
-      return ::llvm::cast<StreamMaxOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        StreamMaxOp *op = ::llvm::cast<StreamMaxOp>(b.CreateCall(fn, args, instName));
+        // The fully-varargs declaration cannot carry parameter attributes;
+        // apply them to the fixed leading arguments of the call.
+      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+return op;
+}
 
 
     bool StreamMaxOp::verifier(::llvm::raw_ostream &errs) {
@@ -2649,7 +2651,7 @@ initial
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(2);
+          = ExampleDialect::get(context).getAttributeList(4);
     
       std::string mangledName =
           ::llvm_dialects::getMangledName(s_name, {initial->getType()});
@@ -2675,10 +2677,14 @@ initial
 ptr,
 count,
 initial
-      };
-      
-      return ::llvm::cast<StreamMinOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        StreamMinOp *op = ::llvm::cast<StreamMinOp>(b.CreateCall(fn, args, instName));
+        // The fully-varargs declaration cannot carry parameter attributes;
+        // apply them to the fixed leading arguments of the call.
+      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+return op;
+}
 
 
     bool StreamMinOp::verifier(::llvm::raw_ostream &errs) {
@@ -2741,7 +2747,7 @@ initial
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(8);
+          = ExampleDialect::get(context).getAttributeList(7);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), {
 ::llvm::PointerType::get(context, 0),
 }, false);
@@ -2765,10 +2771,10 @@ initial
   
 ::llvm::SmallVector<::llvm::Value*, 1> args = {
  b.CreateGlobalString(val, "str", 0, nullptr, /* AddNull */ false) 
-      };
-      
-      return ::llvm::cast<StringAttrOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<StringAttrOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool StringAttrOp::verifier(::llvm::raw_ostream &errs) {
@@ -2810,7 +2816,7 @@ initial
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(6);
+          = ExampleDialect::get(context).getAttributeList(5);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -2831,10 +2837,10 @@ initial
 
   ::llvm::SmallVector<::llvm::Value*, 1> args = {
 data
-      };
-      
-      return ::llvm::cast<WriteOp>(b.CreateCall(fn, args, instName));
-    }
+        };
+        
+        return ::llvm::cast<WriteOp>(b.CreateCall(fn, args, instName));
+      }
 
 
     bool WriteOp::verifier(::llvm::raw_ostream &errs) {
@@ -2873,7 +2879,7 @@ data
   
   
       const ::llvm::AttributeList attrs
-          = ExampleDialect::get(context).getAttributeList(6);
+          = ExampleDialect::get(context).getAttributeList(5);
     auto fnType = ::llvm::FunctionType::get(::llvm::Type::getVoidTy(context), true);
 
     auto fn = module.getOrInsertFunction(s_name, fnType, attrs);
@@ -2894,12 +2900,12 @@ data
 
   ::llvm::SmallVector<::llvm::Value*, 1> arguments = {
 data
-      };
-      
+        };
+        
         arguments.append(args.begin(), args.end());
       
-      return ::llvm::cast<WriteVarArgOp>(b.CreateCall(fn, arguments, instName));
-    }
+        return ::llvm::cast<WriteVarArgOp>(b.CreateCall(fn, arguments, instName));
+      }
 
 
     bool WriteVarArgOp::verifier(::llvm::raw_ostream &errs) {

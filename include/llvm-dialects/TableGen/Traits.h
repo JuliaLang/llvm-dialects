@@ -86,6 +86,16 @@ public:
 
   virtual void addAttribute(llvm::raw_ostream &out, FmtContext &fmt) const = 0;
 
+  /// Whether this trait describes an attribute of a parameter (rather than
+  /// of the function or its return value).
+  virtual bool isParamAttribute() const { return false; }
+
+  /// Emit code applying the attribute to the call instruction named by the
+  /// `call` substitution of `fmt`. Used for parameter attributes of
+  /// operations whose fully-varargs declaration cannot carry them.
+  virtual void addCallSiteAttribute(llvm::raw_ostream &out,
+                                    FmtContext &fmt) const;
+
   static bool classof(const Trait *t) {
     return t->getKind() >= Kind::LlvmAttributeTrait_First &&
            t->getKind() <= Kind::LlvmAttributeTrait_Last;

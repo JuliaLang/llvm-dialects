@@ -858,12 +858,27 @@ void BuilderMethod::emitDefinition(raw_ostream &out, FmtContext &fmt,
     }
 
     fmt.addSubst("varArgInitializer", varArgInitializer);
-    out << tgfmt(R"(
-      };
-      $varArgInitializer
-      return ::llvm::cast<$_op>($_builder.CreateCall($fn, $args, $_instname));
-    )",
-                 &fmt);
+    if (m_operation.callSiteParamTraits.empty()) {
+      out << tgfmt(R"(
+        };
+        $varArgInitializer
+        return ::llvm::cast<$_op>($_builder.CreateCall($fn, $args, $_instname));
+      )",
+                   &fmt);
+    } else {
+      fmt.addSubst("call", symbols.chooseName({"op", "call"}));
+      out << tgfmt(R"(
+        };
+        $varArgInitializer
+        $_op *$call = ::llvm::cast<$_op>($_builder.CreateCall($fn, $args, $_instname));
+        // The fully-varargs declaration cannot carry parameter attributes;
+        // apply them to the fixed leading arguments of the call.
+      )",
+                   &fmt);
+      for (const Trait *trait : m_operation.callSiteParamTraits)
+        cast<LlvmAttributeTrait>(trait)->addCallSiteAttribute(out, fmt);
+      out << tgfmt("return $call;\n", &fmt);
+    }
   } else {
     out << tgfmt("return ::llvm::cast<$_op>($_builder.CreateCall($fn, {}, $_instname));\n",
                  &fmt);

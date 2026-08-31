@@ -47,7 +47,7 @@ namespace xd::cpp {
         }
 
       private:
-        ::std::array<::llvm::AttributeList, 9> m_attributeLists;
+        ::std::array<::llvm::AttributeList, 8> m_attributeLists;
     };
 
     class StructBackedType : public ::llvm::StructType {

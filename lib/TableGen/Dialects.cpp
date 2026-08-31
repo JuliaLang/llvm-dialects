@@ -56,6 +56,20 @@ void GenDialect::finalize(raw_ostream &errs) {
         "Aborting dialect generation since non-unique mnemonics were found!");
 
   for (const auto &op : operations) {
+    if (op->hasUntypedDeclaration()) {
+      // A fully-varargs declaration has no fixed parameters and cannot
+      // carry parameter attributes; the builder applies them to the fixed
+      // leading arguments of each call site instead.
+      auto isDeclTrait = [](Trait *t) {
+        auto *attr = dyn_cast<LlvmAttributeTrait>(t);
+        return !(attr && attr->isParamAttribute());
+      };
+      auto it = std::stable_partition(op->traits.begin(), op->traits.end(),
+                                      isDeclTrait);
+      op->callSiteParamTraits.assign(it, op->traits.end());
+      op->traits.erase(it, op->traits.end());
+    }
+
     if (op->traits.empty())
       continue;
 

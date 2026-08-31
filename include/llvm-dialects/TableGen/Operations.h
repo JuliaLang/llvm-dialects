@@ -113,6 +113,12 @@ public:
 
   std::vector<NamedValue> results;
 
+  /// Parameter-attribute traits of an operation with an untyped (fully
+  /// varargs) declaration: such a declaration cannot carry parameter
+  /// attributes, so the generated builder applies them per call site.
+  /// Populated by GenDialect::finalize.
+  std::vector<Trait *> callSiteParamTraits;
+
   Operation(GenDialectsContext &context);
   ~Operation();
 
