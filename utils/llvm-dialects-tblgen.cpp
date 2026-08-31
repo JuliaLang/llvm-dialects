@@ -46,6 +46,7 @@ enum class Action {
   PrintRecords,
   GenDialectDecls,
   GenDialectDefs,
+  GenDialectDocs,
 };
 
 cl::opt<Action> g_action(
@@ -55,7 +56,9 @@ cl::opt<Action> g_action(
         clEnumValN(Action::GenDialectDecls, "gen-dialect-decls",
                    "Generate dialect declarations (.h.inc)"),
         clEnumValN(Action::GenDialectDefs, "gen-dialect-defs",
-                   "Generate dialect definitions (.cpp.inc)")
+                   "Generate dialect definitions (.cpp.inc)"),
+        clEnumValN(Action::GenDialectDocs, "gen-dialect-docs",
+                   "Generate dialect documentation (Markdown)")
         ));
 
 bool llvmDialectsTableGenMain(raw_ostream &out, RecordKeeperTy &records) {
@@ -69,6 +72,9 @@ bool llvmDialectsTableGenMain(raw_ostream &out, RecordKeeperTy &records) {
     break;
   case Action::GenDialectDefs:
     genDialectDefs(out, records);
+    break;
+  case Action::GenDialectDocs:
+    genDialectDocs(out, records);
     break;
   }
 

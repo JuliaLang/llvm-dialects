@@ -74,6 +74,7 @@ set(LLVM_DIALECTS_TABLEGEN_SOURCES
     lib/TableGen/Evaluator.cpp
     lib/TableGen/Format.cpp
     lib/TableGen/GenDialect.cpp
+    lib/TableGen/GenDialectDocs.cpp
     lib/TableGen/NamedValue.cpp
     lib/TableGen/Operations.cpp
     lib/TableGen/Predicates.cpp

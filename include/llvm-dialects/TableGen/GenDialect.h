@@ -21,13 +21,26 @@
 #include "llvm-dialects/TableGen/Common.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include <memory>
+#include <utility>
+
 namespace llvm {
 class RecordKeeper;
 } // namespace llvm
 
 namespace llvm_dialects {
 
+class GenDialect;
+class GenDialectsContext;
+
+/// Parse the records and return the dialect selected with the --dialect
+/// option (reporting a fatal error if there is none), together with the
+/// context that owns it.
+std::pair<std::unique_ptr<GenDialectsContext>, GenDialect *>
+getSelectedDialect(RecordKeeperTy &records);
+
 void genDialectDecls(llvm::raw_ostream &out, RecordKeeperTy &records);
 void genDialectDefs(llvm::raw_ostream &out, RecordKeeperTy &records);
+void genDialectDocs(llvm::raw_ostream &out, RecordKeeperTy &records);
 
 } // namespace llvm_dialects

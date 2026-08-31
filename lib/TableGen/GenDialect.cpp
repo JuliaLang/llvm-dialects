@@ -43,8 +43,8 @@ cl::opt<std::string> g_dialect("dialect", cl::desc("the dialect to generate"), c
 
 } // anonymous namespace
 
-static std::pair<std::unique_ptr<GenDialectsContext>, GenDialect *>
-getSelectedDialect(RecordKeeperTy &records) {
+std::pair<std::unique_ptr<GenDialectsContext>, GenDialect *>
+llvm_dialects::getSelectedDialect(RecordKeeperTy &records) {
   if (g_dialect.empty())
     report_fatal_error(Twine("Must select a dialect using the --dialect option"));
 
