@@ -27,6 +27,7 @@ namespace llvm_dialects {
 
 class Builder : public llvm::IRBuilder<> {
   DialectContext& m_dialects;
+  llvm::SmallVector<llvm::OperandBundleDef, 2> m_bundles;
 public:
   explicit Builder(llvm::LLVMContext& context)
       : IRBuilder(context), m_dialects(DialectContext::get(context)) {}
@@ -49,6 +50,54 @@ public:
       return op->verifier(errs);
     }, op));
     return op;
+  }
+
+  /// RAII scope that attaches the given operand bundles to every call
+  /// created through this builder -- including dialect ops built with
+  /// create<Op>() -- for the lifetime of the scope. Scopes may nest; each
+  /// scope replaces the bundles of the enclosing one and restores them on
+  /// exit.
+  class WithOperandBundles {
+    Builder &m_builder;
+    llvm::SmallVector<llvm::OperandBundleDef, 2> m_saved;
+
+  public:
+    WithOperandBundles(Builder &builder,
+                       llvm::ArrayRef<llvm::OperandBundleDef> bundles)
+        : m_builder(builder), m_saved(std::move(builder.m_bundles)) {
+      m_builder.m_bundles.assign(bundles.begin(), bundles.end());
+    }
+    ~WithOperandBundles() { m_builder.m_bundles = std::move(m_saved); }
+
+    WithOperandBundles(const WithOperandBundles &) = delete;
+    WithOperandBundles &operator=(const WithOperandBundles &) = delete;
+  };
+
+  llvm::ArrayRef<llvm::OperandBundleDef> getOperandBundles() const {
+    return m_bundles;
+  }
+
+  // Shadow the bundle-less CreateCall overloads so that calls created
+  // through this builder pick up the operand bundles of the active
+  // WithOperandBundles scope (none by default). The remaining overloads --
+  // including the explicit-bundles ones -- stay visible via the
+  // using-declaration.
+  using llvm::IRBuilder<>::CreateCall;
+
+  llvm::CallInst *CreateCall(llvm::FunctionType *FTy, llvm::Value *Callee,
+                             llvm::ArrayRef<llvm::Value *> Args = {},
+                             const llvm::Twine &Name = "",
+                             llvm::MDNode *FPMathTag = nullptr) {
+    return llvm::IRBuilder<>::CreateCall(FTy, Callee, Args, m_bundles, Name,
+                                         FPMathTag);
+  }
+
+  llvm::CallInst *CreateCall(llvm::FunctionCallee Callee,
+                             llvm::ArrayRef<llvm::Value *> Args = {},
+                             const llvm::Twine &Name = "",
+                             llvm::MDNode *FPMathTag = nullptr) {
+    return llvm::IRBuilder<>::CreateCall(Callee, Args, m_bundles, Name,
+                                         FPMathTag);
   }
 };
 
