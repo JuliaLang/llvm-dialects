@@ -256,6 +256,16 @@ bool isOverloadedOperation(const llvm::CallInst *i, llvm::StringRef mnemonic);
 bool isOperationDecl(llvm::StringRef fn, bool isOverloaded,
                      llvm::StringRef mnemonic);
 
+/// Returns the vector length encoded in a VFABI vector-variant function name
+/// of the operation (`<mnemonic>.v<N>`), 1 for the scalar operation itself,
+/// and 0 if the name belongs to neither.
+unsigned matchVectorVariantDecl(llvm::StringRef fn, llvm::StringRef mnemonic);
+
+/// Like isSimpleOperation, but additionally matches the operation's VFABI
+/// vector variants (`<mnemonic>.v<N>`).
+bool isSimpleOrVectorOperation(const llvm::CallInst *i,
+                               llvm::StringRef mnemonic);
+
 } // namespace detail
 
 } // namespace llvm_dialects

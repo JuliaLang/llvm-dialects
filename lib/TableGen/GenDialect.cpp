@@ -207,13 +207,27 @@ class Builder;
     )",
                  &fmt,
                  op.superclass() ? op.superclass()->name : "::llvm::CallInst",
-                 !op.haveResultOverloads() ? "isSimpleOperation"
-                                           : "isOverloadedOperation",
+                 !op.vectorVariants().empty() ? "isSimpleOrVectorOperation"
+                 : !op.haveResultOverloads()   ? "isSimpleOperation"
+                                               : "isOverloadedOperation",
                  description);
 
     for (const auto &builder : op.builders())
       builder.emitDeclaration(out, fmt);
     out << '\n';
+
+    if (!op.vectorVariants().empty()) {
+      out << tgfmt(R"(
+        // The generated classof also matches the operation's VFABI vector
+        // variants; getVectorLength() returns the variant's vector length
+        // (1 for the scalar operation). The argument accessors below are
+        // only meaningful on the scalar operation.
+        bool isVectorVariant() const;
+        unsigned getVectorLength() const;
+
+      )",
+                   &fmt);
+    }
 
     out << "bool verifier(::llvm::raw_ostream &errs);\n\n";
 
@@ -431,6 +445,19 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
       const ::llvm::StringLiteral $_op::s_name{"$prefix$dialect.$mnemonic"};
 
     )", &fmt);
+
+    if (!op.vectorVariants().empty()) {
+      out << tgfmt(R"(
+        unsigned $_op::getVectorLength() const {
+          return ::llvm_dialects::detail::matchVectorVariantDecl(
+              getCalledFunction()->getName(), s_name);
+        }
+
+        bool $_op::isVectorVariant() const { return getVectorLength() > 1; }
+
+      )",
+                   &fmt);
+    }
 
     for (const auto &builder : op.builders())
       builder.emitDefinition(out, fmt, genDialectsContext);

@@ -131,6 +131,8 @@ public:
     return m_typedArgOverloadDeclaration;
   }
   bool useLlvmIntrinsicPrefix() const { return m_useLlvmIntrinsicPrefix; }
+  llvm::ArrayRef<int64_t> vectorVariants() const { return m_vectorVariants; }
+  llvm::StringRef vectorParameters() const { return m_vectorParameters; }
   /// Whether the operation's declaration is emitted as a fully-varargs
   /// function type with no fixed parameters.
   bool hasUntypedDeclaration() const {
@@ -153,6 +155,8 @@ private:
   bool m_haveArgumentOverloads = false;
   bool m_typedArgOverloadDeclaration = false;
   bool m_useLlvmIntrinsicPrefix = false;
+  std::vector<int64_t> m_vectorVariants;
+  std::string m_vectorParameters;
 
   Scope m_scope;
   ConstraintSystem m_system;

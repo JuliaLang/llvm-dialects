@@ -479,6 +479,36 @@ bool Operation::parse(raw_ostream &errs, GenDialectsContext *context,
   op->m_typedArgOverloadDeclaration =
       record->getValueAsBit("typedArgOverloadDeclaration");
   op->m_useLlvmIntrinsicPrefix = record->getValueAsBit("useLlvmIntrinsicPrefix");
+
+  for (int64_t vlen : record->getValueAsListOfInts("vectorVariants")) {
+    if (vlen < 2) {
+      errs << op->name << ": vector variant lengths must be at least 2\n";
+      return false;
+    }
+    op->m_vectorVariants.push_back(vlen);
+  }
+  op->m_vectorParameters = record->getValueAsString("vectorParameters");
+  if (!op->m_vectorVariants.empty()) {
+    if (op->hasVariadicArgument() || op->haveArgumentOverloads() ||
+        op->haveResultOverloads()) {
+      errs << op->name
+           << ": vectorVariants requires fixed (non-overloaded, non-varargs) "
+              "argument and result types\n";
+      return false;
+    }
+    if (op->getNumFullArguments() == 0) {
+      errs << op->name << ": vectorVariants requires at least one argument\n";
+      return false;
+    }
+    if (op->m_vectorParameters.empty())
+      op->m_vectorParameters.assign(op->getNumFullArguments(), 'v');
+    if (op->m_vectorParameters.size() != op->getNumFullArguments() ||
+        op->m_vectorParameters.find_first_not_of("uv") != std::string::npos) {
+      errs << op->name
+           << ": vectorParameters must have one 'u' or 'v' per argument\n";
+      return false;
+    }
+  }
   if (op->m_typedArgOverloadDeclaration && op->hasVariadicArgument()) {
     errs << op->name
          << ": typedArgOverloadDeclaration cannot be used together with a "
@@ -858,7 +888,8 @@ void BuilderMethod::emitDefinition(raw_ostream &out, FmtContext &fmt,
     }
 
     fmt.addSubst("varArgInitializer", varArgInitializer);
-    if (m_operation.callSiteParamTraits.empty()) {
+    if (m_operation.callSiteParamTraits.empty() &&
+        m_operation.vectorVariants().empty()) {
       out << tgfmt(R"(
         };
         $varArgInitializer
@@ -871,12 +902,47 @@ void BuilderMethod::emitDefinition(raw_ostream &out, FmtContext &fmt,
         };
         $varArgInitializer
         $_op *$call = ::llvm::cast<$_op>($_builder.CreateCall($fn, $args, $_instname));
-        // The fully-varargs declaration cannot carry parameter attributes;
-        // apply them to the fixed leading arguments of the call.
       )",
                    &fmt);
-      for (const Trait *trait : m_operation.callSiteParamTraits)
-        cast<LlvmAttributeTrait>(trait)->addCallSiteAttribute(out, fmt);
+      if (!m_operation.callSiteParamTraits.empty()) {
+        out << tgfmt(R"(
+          // The fully-varargs declaration cannot carry parameter attributes;
+          // apply them to the fixed leading arguments of the call.
+        )",
+                     &fmt);
+        for (const Trait *trait : m_operation.callSiteParamTraits)
+          cast<LlvmAttributeTrait>(trait)->addCallSiteAttribute(out, fmt);
+      }
+      if (!m_operation.vectorVariants().empty()) {
+        // Unmasked variants, LLVM ISA class; one VFABI kind per argument.
+        std::string params = m_operation.vectorParameters().str();
+        out << tgfmt(R"(
+          // Declare the VFABI vector variants of the operation and annotate
+          // the call site so that LLVM's vectorizers can widen it.
+        )",
+                     &fmt);
+        for (int64_t vlen : m_operation.vectorVariants()) {
+          out << tgfmt(
+              "$_module.getOrInsertFunction(\"$prefix$dialect.$mnemonic.v$0\", "
+              "::llvm_dialects::getVectorVariantType($fnType, $0, \"$1\"), "
+              "::llvm::AttributeList::get($_context, $attrs.getFnAttrs(), {}, "
+              "{}));\n",
+              &fmt, vlen, params);
+        }
+        std::string variants;
+        for (int64_t vlen : m_operation.vectorVariants()) {
+          if (!variants.empty())
+            variants += ',';
+          variants +=
+              tgfmt("_ZGV_LLVM_N$0$1_$prefix$dialect.$mnemonic"
+                    "($prefix$dialect.$mnemonic.v$0)",
+                    &fmt, vlen, params)
+                  .str();
+        }
+        out << tgfmt("$call->addFnAttr(::llvm::Attribute::get($_context, "
+                     "\"vector-function-abi-variant\", \"$0\"));\n",
+                     &fmt, variants);
+      }
       out << tgfmt("return $call;\n", &fmt);
     }
   } else {

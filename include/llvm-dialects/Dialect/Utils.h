@@ -26,6 +26,7 @@
 #include "llvm/Support/raw_ostream.h"
 
 namespace llvm {
+class FunctionType;
 class Instruction;
 class Type;
 } // namespace llvm
@@ -79,5 +80,15 @@ llvm::raw_ostream &operator<<(llvm::raw_ostream &out, const Printable<T> &p) {
 template <typename T> Printable<T> printable(const T &x) {
   return Printable<T>(x);
 }
+
+/// Returns the function type of the VFABI vector variant of the given scalar
+/// function type for the given vector length. `paramKinds` holds one VFABI
+/// kind character per parameter: 'v' parameters and the result (unless void)
+/// are widened to fixed vectors of vlen elements, 'u' (uniform) parameters
+/// keep their scalar type. The scalar type must not be varargs and all
+/// widened types must be valid vector element types.
+llvm::FunctionType *getVectorVariantType(llvm::FunctionType *scalarTy,
+                                         unsigned vlen,
+                                         llvm::StringRef paramKinds);
 
 } // namespace llvm_dialects

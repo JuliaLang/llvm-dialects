@@ -169,3 +169,20 @@ bool llvm_dialects::runTypeVerifier(function_ref<bool(raw_ostream &)> verifier,
                                     llvm::Type *type, raw_ostream *errs) {
   return runVerifier(verifier, type, errs);
 }
+
+FunctionType *llvm_dialects::getVectorVariantType(FunctionType *scalarTy,
+                                                  unsigned vlen,
+                                                  StringRef paramKinds) {
+  assert(!scalarTy->isVarArg() &&
+         "varargs operations cannot have vector variants");
+  assert(paramKinds.size() == scalarTy->getNumParams());
+  auto widen = [vlen](Type *ty) -> Type * {
+    if (ty->isVoidTy())
+      return ty;
+    return FixedVectorType::get(ty, vlen);
+  };
+  SmallVector<Type *> params;
+  for (const auto &[param, kind] : llvm::zip(scalarTy->params(), paramKinds))
+    params.push_back(kind == 'u' ? param : widen(param));
+  return FunctionType::get(widen(scalarTy->getReturnType()), params, false);
+}

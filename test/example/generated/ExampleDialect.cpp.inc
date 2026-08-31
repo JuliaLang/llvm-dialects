@@ -2405,9 +2405,10 @@ data
         };
         
         SizeOfOp *op = ::llvm::cast<SizeOfOp>(b.CreateCall(fn, args, instName));
-        // The fully-varargs declaration cannot carry parameter attributes;
-        // apply them to the fixed leading arguments of the call.
-      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+      
+          // The fully-varargs declaration cannot carry parameter attributes;
+          // apply them to the fixed leading arguments of the call.
+        op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
 return op;
 }
 
@@ -2488,9 +2489,10 @@ initial
         };
         
         StreamAddOp *op = ::llvm::cast<StreamAddOp>(b.CreateCall(fn, args, instName));
-        // The fully-varargs declaration cannot carry parameter attributes;
-        // apply them to the fixed leading arguments of the call.
-      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+      
+          // The fully-varargs declaration cannot carry parameter attributes;
+          // apply them to the fixed leading arguments of the call.
+        op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
 return op;
 }
 
@@ -2584,9 +2586,10 @@ initial
         };
         
         StreamMaxOp *op = ::llvm::cast<StreamMaxOp>(b.CreateCall(fn, args, instName));
-        // The fully-varargs declaration cannot carry parameter attributes;
-        // apply them to the fixed leading arguments of the call.
-      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+      
+          // The fully-varargs declaration cannot carry parameter attributes;
+          // apply them to the fixed leading arguments of the call.
+        op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
 return op;
 }
 
@@ -2680,9 +2683,10 @@ initial
         };
         
         StreamMinOp *op = ::llvm::cast<StreamMinOp>(b.CreateCall(fn, args, instName));
-        // The fully-varargs declaration cannot carry parameter attributes;
-        // apply them to the fixed leading arguments of the call.
-      op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
+      
+          // The fully-varargs declaration cannot carry parameter attributes;
+          // apply them to the fixed leading arguments of the call.
+        op->addParamAttr(0, ::llvm::Attribute::getWithCaptureInfo(context, llvm::CaptureInfo::none()));
 return op;
 }
 

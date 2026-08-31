@@ -274,6 +274,25 @@ bool llvm_dialects::detail::isOverloadedOperation(const CallInst *i,
   return false;
 }
 
+unsigned llvm_dialects::detail::matchVectorVariantDecl(StringRef fn,
+                                                       StringRef mnemonic) {
+  if (fn == mnemonic)
+    return 1;
+  if (!fn.consume_front(mnemonic) || !fn.consume_front(".v"))
+    return 0;
+  unsigned vlen = 0;
+  if (fn.consumeInteger(10, vlen) || !fn.empty() || vlen < 2)
+    return 0;
+  return vlen;
+}
+
+bool llvm_dialects::detail::isSimpleOrVectorOperation(const CallInst *i,
+                                                      StringRef mnemonic) {
+  if (auto *fn = i->getCalledFunction())
+    return matchVectorVariantDecl(fn->getName(), mnemonic) != 0;
+  return false;
+}
+
 bool llvm_dialects::detail::isOperationDecl(llvm::StringRef fn,
                                             bool isOverloaded,
                                             llvm::StringRef mnemonic) {

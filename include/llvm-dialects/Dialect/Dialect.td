@@ -498,6 +498,28 @@ class Op<Dialect dialect_, string mnemonic_, list<Trait> traits_> {
   /// verifier work as for any other operation.
   bit useLlvmIntrinsicPrefix = false;
 
+  /// Vector lengths for which the operation has VFABI vector variants.
+  /// For each length N, the builder declares a `<name>.vN` function whose
+  /// parameters and result are the fixed <N x T> widenings of the scalar
+  /// operation's, and annotates every created call with the
+  /// "vector-function-abi-variant" attribute, so that LLVM's vectorizers
+  /// (via InjectTLIMappings/VFDatabase) can widen calls to the operation.
+  /// The generated classof recognizes both the scalar operation and its
+  /// vector variants; getVectorLength() distinguishes them. Requires fixed
+  /// (non-overloaded, non-varargs) argument and result types and at least
+  /// one argument. Only unmasked variants are supported so far.
+  list<int> vectorVariants = [];
+
+  /// The VFABI parameter kind of each argument of a vectorized operation,
+  /// one character per argument: 'v' for a vectorized parameter, 'u' for a
+  /// parameter that stays scalar and must be uniform across the vector
+  /// lanes. An empty string (the default) means all arguments are
+  /// vectorized. Whether a variant is used depends on the kinds matching
+  /// the vectorizer's operand analysis - e.g. an operation whose first
+  /// argument is loop-uniform is only widened through a variant that
+  /// declares that parameter 'u'.
+  string vectorParameters = "";
+
   /// By default, an operation with type-overloaded arguments is declared
   /// with a fully-varargs function type (no fixed parameters), so that a
   /// single declaration covers every instantiation. Setting this bit
