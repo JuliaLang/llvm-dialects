@@ -172,6 +172,7 @@ class Builder;
     FmtContextScope scope{fmt};
     fmt.withOp(op.name);
     fmt.addSubst("mnemonic", op.mnemonic);
+    fmt.addSubst("prefix", op.useLlvmIntrinsicPrefix() ? "llvm." : "");
 
     std::string description = "/// " + op.name + '\n';
 
@@ -193,7 +194,7 @@ class Builder;
     out << tgfmt(R"(
       $2
       class $_op : public $0 {
-        static const ::llvm::StringLiteral s_name; //{"$dialect.$mnemonic"};
+        static const ::llvm::StringLiteral s_name; //{"$prefix$dialect.$mnemonic"};
 
       public:
         static bool classof(const ::llvm::CallInst* i) {
@@ -339,6 +340,9 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
     }
 
     bool $Dialect::isDialectOp(::llvm::StringRef funcName) {
+      // Operations with useLlvmIntrinsicPrefix are declared as unknown LLVM
+      // intrinsics named "llvm.$dialect.<mnemonic>".
+      funcName.consume_front("llvm.");
       return funcName.starts_with("$dialect.");
     }
 
@@ -421,9 +425,10 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
     FmtContextScope scope{fmt};
     fmt.withOp(op.name);
     fmt.addSubst("mnemonic", op.mnemonic);
+    fmt.addSubst("prefix", op.useLlvmIntrinsicPrefix() ? "llvm." : "");
 
     out << tgfmt(R"(
-      const ::llvm::StringLiteral $_op::s_name{"$dialect.$mnemonic"};
+      const ::llvm::StringLiteral $_op::s_name{"$prefix$dialect.$mnemonic"};
 
     )", &fmt);
 
@@ -456,6 +461,7 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
     FmtContextScope scope{fmt};
     fmt.withOp(op.name);
     fmt.addSubst("mnemonic", op.mnemonic);
+    fmt.addSubst("prefix", op.useLlvmIntrinsicPrefix() ? "llvm." : "");
 
     // We'd prefer fully qualifying the llvm_dialects namespace below in getAll
     // with leading "::", but this is parsed as oart of the preceding ArrayRef
@@ -465,7 +471,7 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
       template <>
       const ::llvm_dialects::OpDescription &
       ::llvm_dialects::OpDescription::get<$namespace::$_op>() {
-        static const ::llvm_dialects::OpDescription desc{$0, "$dialect.$mnemonic"};
+        static const ::llvm_dialects::OpDescription desc{$0, "$prefix$dialect.$mnemonic"};
         return desc;
       }
 
@@ -499,8 +505,9 @@ void llvm_dialects::genDialectDefs(raw_ostream &out, RecordKeeperTy &records) {
                  &fmt, opClass.operations.size());
     for (const auto &op : opClass.operations) {
       fmt.addSubst("mnemonic", op->mnemonic);
+      fmt.addSubst("prefix", op->useLlvmIntrinsicPrefix() ? "llvm." : "");
       out << tgfmt(R"(
-          ::llvm_dialects::OpDescription{$0, "$dialect.$mnemonic"},)",
+          ::llvm_dialects::OpDescription{$0, "$prefix$dialect.$mnemonic"},)",
                    &fmt, op->haveResultOverloads() ? "true" : "false");
     }
     out << tgfmt(R"(

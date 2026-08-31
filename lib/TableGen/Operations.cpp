@@ -478,6 +478,7 @@ bool Operation::parse(raw_ostream &errs, GenDialectsContext *context,
 
   op->m_typedArgOverloadDeclaration =
       record->getValueAsBit("typedArgOverloadDeclaration");
+  op->m_useLlvmIntrinsicPrefix = record->getValueAsBit("useLlvmIntrinsicPrefix");
   if (op->m_typedArgOverloadDeclaration && op->hasVariadicArgument()) {
     errs << op->name
          << ": typedArgOverloadDeclaration cannot be used together with a "

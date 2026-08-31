@@ -124,6 +124,7 @@ public:
   bool typedArgOverloadDeclaration() const {
     return m_typedArgOverloadDeclaration;
   }
+  bool useLlvmIntrinsicPrefix() const { return m_useLlvmIntrinsicPrefix; }
   /// Whether the operation's declaration is emitted as a fully-varargs
   /// function type with no fixed parameters.
   bool hasUntypedDeclaration() const {
@@ -145,6 +146,7 @@ private:
   bool m_haveResultOverloads = false;
   bool m_haveArgumentOverloads = false;
   bool m_typedArgOverloadDeclaration = false;
+  bool m_useLlvmIntrinsicPrefix = false;
 
   Scope m_scope;
   ConstraintSystem m_system;

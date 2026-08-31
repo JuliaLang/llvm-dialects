@@ -159,6 +159,13 @@ def VoidTy : BuiltinType {
   let capture = [];
 }
 
+def TokenTy : BuiltinType {
+  let arguments = (args type:$self);
+  let evaluate = "::llvm::Type::getTokenTy($_context)";
+  let check = "$self->isTokenTy()";
+  let capture = [];
+}
+
 def IntegerType : BuiltinType {
   let arguments = (args type:$self, AttrI32:$num_bits);
   let evaluate = "::llvm::IntegerType::get($_context, $num_bits)";
@@ -481,6 +488,15 @@ class Op<Dialect dialect_, string mnemonic_, list<Trait> traits_> {
   /// If this is false, the result type must be either constant or computable
   /// from the argument types using the available constraints.
   bit defaultBuilderHasExplicitResultType = false;
+
+  /// Prefix the operation's function name with "llvm." so that it is an
+  /// unknown intrinsic to LLVM (e.g. "llvm.mydialect.myop" instead of
+  /// "mydialect.myop"). LLVM treats unknown intrinsics as opaque but grants
+  /// them capabilities that plain functions do not have; in particular, only
+  /// intrinsics may return token values. Use this for operations that need
+  /// such capabilities; the generated op class, builder, accessors and
+  /// verifier work as for any other operation.
+  bit useLlvmIntrinsicPrefix = false;
 
   /// By default, an operation with type-overloaded arguments is declared
   /// with a fully-varargs function type (no fixed parameters), so that a

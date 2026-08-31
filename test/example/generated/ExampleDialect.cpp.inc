@@ -46,6 +46,9 @@ namespace xd::cpp {
     }
 
     bool ExampleDialect::isDialectOp(::llvm::StringRef funcName) {
+      // Operations with useLlvmIntrinsicPrefix are declared as unknown LLVM
+      // intrinsics named "llvm.xd.ir.<mnemonic>".
+      funcName.consume_front("llvm.");
       return funcName.starts_with("xd.ir.");
     }
 
