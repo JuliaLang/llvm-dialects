@@ -121,8 +121,16 @@ else()
     add_executable(llvm-dialects-tblgen)
     llvm_update_compile_flags(llvm-dialects-tblgen)
 
-    llvm_map_components_to_libnames(llvm_libs ${llvm_deps})
-    target_link_libraries(llvm-dialects-tblgen PRIVATE ${llvm_libs})
+    if(LLVM_LINK_LLVM_DYLIB)
+        # Link the LLVM dylib for the Support component and only the
+        # TableGen component libraries statically; the static LLVMSupport
+        # archive may not be linkable with a toolchain that differs from
+        # the one that produced the LLVM distribution.
+        target_link_libraries(llvm-dialects-tblgen PRIVATE LLVM LLVMTableGen)
+    else()
+        llvm_map_components_to_libnames(llvm_libs ${llvm_deps})
+        target_link_libraries(llvm-dialects-tblgen PRIVATE ${llvm_libs})
+    endif()
 endif()
 
 target_link_libraries(llvm-dialects-tblgen PRIVATE llvm_dialects_tablegen)
