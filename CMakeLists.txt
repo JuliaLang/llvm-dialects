@@ -126,14 +126,26 @@ else()
         # TableGen component libraries statically; the static LLVMSupport
         # archive may not be linkable with a toolchain that differs from
         # the one that produced the LLVM distribution.
-        target_link_libraries(llvm-dialects-tblgen PRIVATE LLVM LLVMTableGen)
+        #
+        # Link the TableGen archive by file rather than through its imported
+        # target: the target's link interface would drag in the static
+        # LLVMSupport archive as well. On Windows, symbols that the dylib
+        # only exports as data (vtables, for instance) are then resolved from
+        # that archive instead of being auto-imported, and the archive's
+        # other definitions clash with the import library.
+        set(llvm_dialects_tblgen_llvm_libs $<TARGET_FILE:LLVMTableGen> LLVM)
     else()
-        llvm_map_components_to_libnames(llvm_libs ${llvm_deps})
-        target_link_libraries(llvm-dialects-tblgen PRIVATE ${llvm_libs})
+        llvm_map_components_to_libnames(llvm_dialects_tblgen_llvm_libs ${llvm_deps})
     endif()
 endif()
 
 target_link_libraries(llvm-dialects-tblgen PRIVATE llvm_dialects_tablegen)
+if(NOT llvm_dialects_is_in_llvm_build_tree)
+    # The LLVM libraries go after llvm_dialects_tablegen, which depends on
+    # them. On Windows the dylib's import library is an archive too, so a
+    # single-pass linker must see it after everything that references it.
+    target_link_libraries(llvm-dialects-tblgen PRIVATE ${llvm_dialects_tblgen_llvm_libs})
+endif()
 set_compiler_options(llvm-dialects-tblgen)
 
 # The llvm_dialects library build depends on llvm/IR/Attributes.inc
